@@ -352,130 +352,84 @@ function chat(id){
 function sendChat(id){
  let input=document.getElementById("chatInput"),v=input.value.trim();if(!v)return;
  chats[id]=chats[id]||[];chats[id].push({text:v,me:true});
- chats[id].push({text:"Thanks for your mes
-sage! Please coordinate pickup details.",me:false});
+ chats[id].push({text:"Thanks for your message! Please coordinate pickup details.",me:false});
  save();
  chat(id);
 }
-
 function sendChat(id){
- let input=document.getElementById("chatInput");
- let v=input.value.trim();
+ let input=document.getElementById("chatInput"),v=input.value.trim();
  if(!v)return;
-
  chats[id]=chats[id]||[];
  chats[id].push({text:v,me:true});
- chats[id].push({
-  text:"Thanks for your message! Please coordinate pickup details.",
-  me:false
- });
-
+ chats[id].push({text:"Thanks for your message! Please coordinate pickup details.",me:false});
  save();
  chat(id);
 }
-
 function renderMatches(){
  let html="";
-
  requests.forEach(r=>{
-  let found=items.filter(x=>
-   x.status==="Available" &&
-   (x.name.toLowerCase().includes(r.name.toLowerCase()) ||
-    r.name.toLowerCase().includes(x.name.toLowerCase()) ||
-    x.category===r.category)
-  );
-
+  let found=items.filter(x=>x.status==="Available"&&
+   (x.name.toLowerCase().includes(r.name.toLowerCase())||
+    r.name.toLowerCase().includes(x.name.toLowerCase())||
+    x.category===r.category));
   html+=`<div class="card card-body" style="margin-bottom:14px">
    <span class="pill">Community request</span>
    <h3>${esc(r.name)}</h3>
    <p class="muted">${esc(r.category)} · ${esc(r.location||"Community")}</p>
-   ${found.length?
-    `<div class="match-box">
-     <b>✨ ${found.length} possible match(es)</b>
-     ${found.map(x=>`<button class="btn light" style="margin:4px" onclick="details(${x.id})">${esc(x.name)} →</button>`).join("")}
-    </div>`:
-    '<p class="muted">No match yet. Your community may share one soon.</p>'}
+   ${found.length?`<div class="match-box">
+   <b>✨ ${found.length} possible match(es)</b>
+   <p class="muted">Review these items and contact the person sharing them.</p>
+   ${found.map(x=>`<button class="btn light" style="margin:4px" onclick="details(${x.id})">${esc(x.name)} →</button>`).join("")}
+   </div>`:'<p class="muted">No match yet. Your community may share one soon.</p>'}
   </div>`;
  });
-
  document.getElementById("matchList").innerHTML=
- html||'<div class="empty">Add requests and items to discover matches.</div>';
+ html||'<div class="empty">Add a request and available items to discover possible matches.</div>';
 }
-
 function refresh(){
  let rescued=items.filter(x=>x.status==="Rescued").length;
-
  let vals={
-  sListed:items.length,
-  sRescued:rescued,
-  sRequests:requests.length,
-  sPoints:points,
-  iListed:items.length,
-  iRescued:rescued,
-  iRequests:requests.length,
-  iPoints:points
+  sListed:items.length,sRescued:rescued,sRequests:requests.length,sPoints:points,
+  iListed:items.length,iRescued:rescued,iRequests:requests.length,iPoints:points
  };
-
- Object.entries(vals).forEach(([id,v])=>{
-  document.getElementById(id).textContent=v;
- });
-
+ Object.entries(vals).forEach(([id,v])=>document.getElementById(id).textContent=v);
  let pct=items.length?Math.round(rescued/items.length*100):0;
-
  document.getElementById("progressBar").style.width=pct+"%";
  document.getElementById("progressText").textContent=pct+"% rescued";
-
  document.getElementById("homeItems").innerHTML=
- items.filter(x=>x.status!=="Rescued")
- .slice().sort((a,b)=>b.date-a.date).slice(0,3)
- .map(card).join("")||
+ items.filter(x=>x.status!=="Rescued").slice().sort((a,b)=>b.date-a.date).slice(0,3).map(card).join("")||
  '<div class="empty">Be the first to share an item!</div>';
-
  renderMarket();
  renderMatches();
 }
-
 document.getElementById("giveForm").addEventListener("submit",e=>{
  e.preventDefault();
  let f=new FormData(e.target);
-
  items.unshift({
-  id:Date.now(),
-  name:f.get("name"),
-  category:f.get("category"),
-  condition:f.get("condition"),
-  description:f.get("description"),
-  location:f.get("location"),
-  owner:f.get("owner")||"Community member",
+  id:Date.now(),name:f.get("name"),category:f.get("category"),
+  condition:f.get("condition"),description:f.get("description"),
+  location:f.get("location"),owner:f.get("owner")||"Community member",
   status:f.get("condition")==="Needs repair"?"Needs repair":"Available",
   date:Date.now()
  });
-
  points+=10;
  save();
  e.target.reset();
  go("market");
  toast("Your item is now listed! +10 green points 🌱");
 });
-
 document.getElementById("requestForm").addEventListener("submit",e=>{
  e.preventDefault();
  let f=new FormData(e.target);
-
  requests.unshift({
-  id:Date.now(),
-  name:f.get("name"),
-  category:f.get("category"),
-  reason:f.get("reason"),
-  location:f.get("location")
+  id:Date.now(),name:f.get("name"),category:f.get("category"),
+  reason:f.get("reason"),location:f.get("location")
  });
-
  save();
  e.target.reset();
  go("matches");
  toast("Your community request has been added!");
 });
-
 refresh();
 </script>
 </body>
